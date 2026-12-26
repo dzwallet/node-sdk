@@ -181,7 +181,7 @@ class DzWallet {
     };
   }
 
-  /** The same reference with the same amount returns the same link. */
+  /** Retry with the original reference and unchanged payment details. */
   async createPaymentLink(amount, options = {}) {
     if (!(Number(amount) > 0)) throw new TypeError('amount must be a number greater than 0');
     if (options.days !== undefined && (options.days < 1 || options.days > 30)) throw new TypeError('days must be between 1 and 30');

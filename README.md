@@ -72,8 +72,15 @@ app.post('/dzwallet/ipn', express.raw({ type: '*/*' }), (req, res) => {
 const s = await dz.paymentStatus(identifier);       // s.isPaid, s.status, s.trx
 const link = await dz.createPaymentLink(2500, { reference: 'ORD1042', days: 7, note: 'Room 12' });  // live keys
 await dz.paymentLink('ORD1042');
-await dz.reactivatePaymentLink('ORD1042');
+// Reactivate only an unused expired link after checking its status.
+// await dz.reactivatePaymentLink('ORD1042');
 ```
+
+### Retrying a payment link
+
+Save a unique `reference` for each order before creating its link. If the request times out, look up the link by reference first. If you retry creation, reuse that reference and keep the amount, note, validity period, email and callback URL unchanged. A conflict (HTTP 409) means you should review the original order. Generating a fresh reference can create a second payable link.
+
+Once checkout has started, reactivation can be blocked even if the link expires. Confirm the original payment outcome before collecting again.
 
 ## Errors
 
